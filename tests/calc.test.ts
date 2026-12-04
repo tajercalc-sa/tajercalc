@@ -144,5 +144,14 @@ const icOk = fmt(ic("50").profit) === "50.3" && fmt(ic("60.90").profit) === "40.
   && fmt(beG.minPrice!) === "83.01" && fmt(beG.maxAdCost) === "35.04" && fmt(beG.breakEvenRoas!) === "2.85"
   && calculate({ ...DEFAULT_INPUTS, payments: SALLA_SAMPLE_PAYMENTS, fixedMonthly: "299" }).breakEvenOrders === 20;
 console.log(icOk ? "import-cost and break-even guide figures ✓" : "import/break-even FAILED");
+// /guide-vat/ and /guide-shipping/ quote these
+const g = (o: Partial<Inputs>) => calculate({ ...DEFAULT_INPUTS, payments: SALLA_SAMPLE_PAYMENTS, ...o });
+const vsOk = fmt(g({ vatOn: true }).profit) === "3.3" && fmt(g({ vatOn: true }).monthlyProfit) === "329.76"
+  && fmt(g({ vatOn: true }).minPrice!) === "95.71" && fmt(g({ vatOn: true, price: "115" }).profit) === "14.81"
+  && fmt(g({ vatOn: true, price: "115" }).monthlyProfit) === "1,481.47" && fmt(g({ vatOn: true, price: "115", feeVat: "0" }).profit) === "15.16"
+  && fmt(g({}).monthlyProfit) === "1,503.67" && fmt(g({ price: "115" }).profit) === "28.31" && fmt(g({ price: "115" }).marginPct!) === "24.62"
+  && fmt(g({ price: "115" }).monthlyProfit) === "2,831.47" && fmt(g({ ship: "0", retShip: "0" }).profit - g({}).profit) === "16.5"
+  && Math.ceil(g({ price: "115" }).monthlyProfit / g({}).profit) === 189;
+console.log(vsOk ? "VAT and shipping guide figures ✓" : "VAT/shipping FAILED");
 console.log(`${N} random cases × 7 outputs: ${fails === 0 ? "all identical to prototype ✓" : fails + " mismatches ✗"}`);
-process.exit(fails === 0 && anchor && codOk && beOk && tgtOk && discOk && budOk && roasOk && prOk && guideOk && vzOk && dcOk && gmOk && bnOk && icOk ? 0 : 1);
+process.exit(fails === 0 && anchor && codOk && beOk && tgtOk && discOk && budOk && roasOk && prOk && guideOk && vzOk && dcOk && gmOk && bnOk && icOk && vsOk ? 0 : 1);
