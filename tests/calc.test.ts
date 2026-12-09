@@ -153,5 +153,14 @@ const vsOk = fmt(g({ vatOn: true }).profit) === "3.3" && fmt(g({ vatOn: true }).
   && fmt(g({ price: "115" }).monthlyProfit) === "2,831.47" && fmt(g({ ship: "0", retShip: "0" }).profit - g({}).profit) === "16.5"
   && Math.ceil(g({ price: "115" }).monthlyProfit / g({}).profit) === 189;
 console.log(vsOk ? "VAT and shipping guide figures ✓" : "VAT/shipping FAILED");
+// /bnpl-calculator/ quotes these (hypothetical BNPL rates, labelled on the page)
+const bp = (pct: string, m = "70", b = "30") => calculate({ ...DEFAULT_INPUTS, price: "300", cost: "150", ship: "15", ads: "20", ret: "10",
+  payments: [{ share: m, pct: "1", fixed: "1" }, { share: "0", pct: "2.2", fixed: "1" }, { share: b, pct, fixed: "1" }, { share: "0", pct: "0", fixed: "0" }, { share: "0", pct: "0", fixed: "0" }] });
+const allMada = bp("6", "100", "0");
+const bcOk = fmt(allMada.profit) === "94.36" && fmt(allMada.monthlyProfit) === "9,436" && fmt(bp("6").profit) === "89.7"
+  && fmt(bp("4").profit) === "91.57" && fmt(bp("8").profit) === "87.84"
+  && [bp("4"), bp("6"), bp("8")].map((x) => Math.ceil(allMada.monthlyProfit / x.profit)).join() === "104,106,108"
+  && fmt((0.01 * 300 + 1) * 1.15) === "4.6" && fmt((0.06 * 300 + 1) * 1.15) === "21.85";
+console.log(bcOk ? "BNPL calculator figures ✓" : "BNPL calculator FAILED");
 console.log(`${N} random cases × 7 outputs: ${fails === 0 ? "all identical to prototype ✓" : fails + " mismatches ✗"}`);
-process.exit(fails === 0 && anchor && codOk && beOk && tgtOk && discOk && budOk && roasOk && prOk && guideOk && vzOk && dcOk && gmOk && bnOk && icOk && vsOk ? 0 : 1);
+process.exit(fails === 0 && anchor && codOk && beOk && tgtOk && discOk && budOk && roasOk && prOk && guideOk && vzOk && dcOk && gmOk && bnOk && icOk && vsOk && bcOk ? 0 : 1);

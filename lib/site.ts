@@ -55,4 +55,5 @@ export const TOOLS = [
   { href: "/roas-calculator/", label: "حاسبة ROAS والإعلانات" },
   { href: "/pricing-calculator/", label: "حاسبة سعر البيع" },
   { href: "/digital-cards-calculator/", label: "حاسبة أرباح بطاقات الشحن" },
+  { href: "/bnpl-calculator/", label: "حاسبة رسوم تابي وتمارا" },
 ];
