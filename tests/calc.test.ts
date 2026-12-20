@@ -162,5 +162,15 @@ const bcOk = fmt(allMada.profit) === "94.36" && fmt(allMada.monthlyProfit) === "
   && [bp("4"), bp("6"), bp("8")].map((x) => Math.ceil(allMada.monthlyProfit / x.profit)).join() === "104,106,108"
   && fmt((0.01 * 300 + 1) * 1.15) === "4.6" && fmt((0.06 * 300 + 1) * 1.15) === "21.85";
 console.log(bcOk ? "BNPL calculator figures ✓" : "BNPL calculator FAILED");
+// /guide-digital-cards/ quotes these (100 SAR card bought at 94 is illustrative)
+const dcp = (cardPct: string) => [{ share: "60", pct: "1", fixed: "1" }, { share: "40", pct: cardPct, fixed: "1" }, { share: "0", pct: "0", fixed: "0" }, { share: "0", pct: "0", fixed: "0" }, { share: "0", pct: "0", fixed: "0" }];
+const dg = (o: Partial<Inputs>, cardPct = "2.2") => calculate({ ...DEFAULT_INPUTS, ship: "0", ret: "0", ads: "0", price: "100", cost: "94", payments: dcp(cardPct), ...o });
+const dgOk = fmt(dg({}).profit) === "3.15" && fmt(dg({}, "2.3").profit) === "3.1"
+  && dg({ fixedMonthly: "99" }).breakEvenOrders === 32 && dg({ fixedMonthly: "299" }).breakEvenOrders === 95
+  && fmt(dg({ orders: "300", fixedMonthly: "99" }).monthlyProfit) === "845.4" && fmt(dg({ orders: "1000", fixedMonthly: "99" }).monthlyProfit) === "3,049"
+  && fmt(dg({ orders: "3000", fixedMonthly: "99" }).monthlyProfit) === "9,345" && Math.ceil((3000 + 299) / dg({}).profit) === 1048
+  && fmt(dg({ ads: "5" }).profit) === "-1.85" && fmt(dg({ orders: "1000", fixedMonthly: "299" }).monthlyProfit) === "2,849"
+  && fmt(dg({ orders: "1000", fixedMonthly: "338" }, "2.3").monthlyProfit) === "2,764";
+console.log(dgOk ? "digital-cards guide figures ✓" : "digital-cards guide FAILED");
 console.log(`${N} random cases × 7 outputs: ${fails === 0 ? "all identical to prototype ✓" : fails + " mismatches ✗"}`);
-process.exit(fails === 0 && anchor && codOk && beOk && tgtOk && discOk && budOk && roasOk && prOk && guideOk && vzOk && dcOk && gmOk && bnOk && icOk && vsOk && bcOk ? 0 : 1);
+process.exit(fails === 0 && anchor && codOk && beOk && tgtOk && discOk && budOk && roasOk && prOk && guideOk && vzOk && dcOk && gmOk && bnOk && icOk && vsOk && bcOk && dgOk ? 0 : 1);
