@@ -172,5 +172,11 @@ const dgOk = fmt(dg({}).profit) === "3.15" && fmt(dg({}, "2.3").profit) === "3.1
   && fmt(dg({ ads: "5" }).profit) === "-1.85" && fmt(dg({ orders: "1000", fixedMonthly: "299" }).monthlyProfit) === "2,849"
   && fmt(dg({ orders: "1000", fixedMonthly: "338" }, "2.3").monthlyProfit) === "2,764";
 console.log(dgOk ? "digital-cards guide figures ✓" : "digital-cards guide FAILED");
+// /methodology/ quotes these (DEFAULT_INPUTS)
+const md = calculate(DEFAULT_INPUTS);
+const mdOk = md.parts.map((x) => fmt(x.value)).join() === "36,16.5,2.46,10,0,20,15.04" && fmt(md.minPrice!) === "83.01"
+  && fmt(md.maxAdCost) === "35.04" && fmt(md.breakEvenRoas!) === "2.85" && fmt(md.marginPct!) === "15.04" && fmt(md.monthlyProfit) === "1,503.67"
+  && fmt(20 / 0.75) === "26.67" && fmt(100 / 1.15) === "86.96";
+console.log(mdOk ? "methodology figures ✓" : "methodology FAILED");
 console.log(`${N} random cases × 7 outputs: ${fails === 0 ? "all identical to prototype ✓" : fails + " mismatches ✗"}`);
-process.exit(fails === 0 && anchor && codOk && beOk && tgtOk && discOk && budOk && roasOk && prOk && guideOk && vzOk && dcOk && gmOk && bnOk && icOk && vsOk && bcOk && dgOk ? 0 : 1);
+process.exit(fails === 0 && anchor && codOk && beOk && tgtOk && discOk && budOk && roasOk && prOk && guideOk && vzOk && dcOk && gmOk && bnOk && icOk && vsOk && bcOk && dgOk && mdOk ? 0 : 1);

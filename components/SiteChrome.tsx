@@ -40,6 +40,8 @@ export function SiteFooter() {
         <span>© {new Date().getFullYear()} {SITE.name}</span>
         <a className="text-accent" href="/privacy/">سياسة الخصوصية</a>
         <a className="text-accent" href="/about/">من نحن</a>
+        <a className="text-accent" href="/methodology/">منهجية الحساب</a>
+        <a className="text-accent" href="/changelog/">سجل التحديثات</a>
         <a className="text-accent" href="/contact/">تواصل معنا</a>
       </div>
       <p className="mx-auto max-w-5xl px-4 pb-4">الأدوات تقديرية وليست نصيحة مالية أو محاسبية. راجع رسوم منصتك وشركات الدفع والشحن لديك.</p>
