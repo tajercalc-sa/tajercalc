@@ -1,5 +1,6 @@
 // Differential test: the original HTML prototype vs lib/calc.ts on random inputs.
 import { readFileSync } from "node:fs";
+import { ZID_SAMPLE_PAYMENTS } from "../lib/platforms.ts";
 import { equalAt, orderFees, priceForNet, tabbyPayout } from "../lib/bnpl.ts";
 import { calculate, fmt, num, priceForTarget, DEFAULT_INPUTS, SALLA_SAMPLE_PAYMENTS, type Inputs } from "../lib/calc.ts";
 
@@ -133,7 +134,7 @@ const gmOk = fmt(gmR.profit) === "15.04" && gmT("10") === "93.59" && gmT("20") =
   && fmt(calculate({ ...gmD, disc: "10" }).profit) === "6.18";
 const bn = (pct: string) => calculate({ ...DEFAULT_INPUTS, price: "300", cost: "150",
   payments: [{ share: "100", pct, fixed: "1" }, { share: "0", pct: "0", fixed: "0" }, { share: "0", pct: "0", fixed: "0" }, { share: "0", pct: "0", fixed: "0" }, { share: "0", pct: "0", fixed: "0" }] }).profit;
-const bnOk = fmt(bn("1")) === "94.36" && fmt(bn("3.3")) === "87.22" && fmt(bn("4")) === "85.05" && fmt(bn("6")) === "78.84" && fmt(bn("8")) === "72.63"
+const bnOk = fmt(bn("1")) === "94.36" && fmt(bn("4")) === "85.05" && fmt(bn("6")) === "78.84" && fmt(bn("8")) === "72.63"
   && Math.ceil(9436 / bn("4")) === 111 && Math.ceil(9436 / bn("6")) === 120 && Math.ceil(9436 / bn("8")) === 130;
 console.log(gmOk && bnOk ? "margin and BNPL guide figures ✓" : `margin/BNPL FAILED ${gmOk} ${bnOk}`);
 // /guide-import-cost/ and /guide-break-even/ quote these
@@ -199,5 +200,15 @@ const blOk = q("100") === "8.05,91.95,8.05" && q("300") === "21.85,278.15,7.28" 
     const x = orderFees(o, c), p = priceForNet(o, c)!;
     return Math.abs(x.net + x.commission + x.fixed + x.vat - x.order) < 1e-6 && Math.abs(orderFees(p, c).net - num(o)) < 0.021; }).every(Boolean);
 console.log(blOk ? "BNPL quick calculator ✓" : "BNPL quick calculator FAILED");
+// /zid-profit-calculator/ and /zid-fees/ quote these (Launch cards 2.4%, Growth 2.3%, Amex 3.4%)
+const zp = (payments: Inputs["payments"], fixedMonthly = "0") => calculate({ ...DEFAULT_INPUTS, payments, fixedMonthly });
+const one = (pct: string) => [{ share: "100", pct, fixed: "1" }, ...vzMix("0").slice(1).map((r) => ({ ...r, share: "0" }))];
+const fee100 = (o: number, p: number) => (Math.round(((o * p) / 100 + 1) * 1.15 * 100 + 1e-6) / 100).toFixed(2);
+const zdOk = JSON.stringify(ZID_SAMPLE_PAYMENTS) === JSON.stringify(vzMix("2.4")) && fmt(zp(ZID_SAMPLE_PAYMENTS).profit) === "14.95"
+  && fmt(zp(one("1")).profit) === "15.43" && fmt(zp(one("2.4")).profit) === "13.98" && fmt(zp(one("3.4")).profit) === "12.95"
+  && zp(vzMix("2.4"), "99").breakEvenOrders === 7 && zp(vzMix("2.4"), "82.5").breakEvenOrders === 6
+  && zp(vzMix("2.3"), "299").breakEvenOrders === 20 && zp(vzMix("2.3"), "249.17").breakEvenOrders === 17
+  && [50, 100, 200, 500].map((o) => [1, 2.4, 2.3].map((p) => fee100(o, p)).join()).join("|") === "1.73,2.53,2.47|2.30,3.91,3.80|3.45,6.67,6.44|6.90,14.95,14.38";
+console.log(zdOk ? "Zid fee figures ✓" : "Zid fees FAILED");
 console.log(`${N} random cases × 7 outputs: ${fails === 0 ? "all identical to prototype ✓" : fails + " mismatches ✗"}`);
-process.exit(fails === 0 && anchor && codOk && beOk && tgtOk && discOk && budOk && roasOk && prOk && guideOk && vzOk && dcOk && gmOk && bnOk && icOk && vsOk && bcOk && dgOk && mdOk && blOk ? 0 : 1);
+process.exit(fails === 0 && anchor && codOk && beOk && tgtOk && discOk && budOk && roasOk && prOk && guideOk && vzOk && dcOk && gmOk && bnOk && icOk && vsOk && bcOk && dgOk && mdOk && blOk && zdOk ? 0 : 1);

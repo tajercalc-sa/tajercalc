@@ -3,8 +3,8 @@ import { SITE } from "@/lib/site";
 import { AdSlot } from "@/components/AdSlot";
 
 // Official facts (checked 21 Nov 2026; Tamara-via-Salla help 'merchant pricing is agreed directly' checked 4 Dec 2026): Tabby help-business pages (pricing, payout cycles) and consumer pages
-// (Pay in 3 / Pay in 4 fees); Tamara merchant terms (clauses 1.23, 3.6) and consumer pricing page; Zid Pay
-// installment fee from zid.sa/ar/solutions/payments. Neither Tabby nor Tamara publishes merchant rates, so the
+// (Pay in 3 / Pay in 4 fees); Tamara merchant terms (clauses 1.23, 3.6) and consumer pricing page. Zid publishes no
+// instalment fee (its 3.3% row is American Express). Neither Tabby nor Tamara publishes merchant rates, so the
 // percentage rows are hypothetical and labelled as such. Profit rows from lib/calc.ts (locked in tests).
 export const metadata: Metadata = {
   title: "كم نسبة تمارا وتابي من التاجر؟ الرسوم وكيف تحسب أثرها على ربحك",
@@ -27,7 +27,7 @@ export default function Page() {
 <p>نفس الشي: <strong>تابي ما تنشر نسبة عامة للتجار</strong>، والرسوم تتحدد لكل متجر في العقد. اللي تنشره المصادر الرسمية:</p>
 <ul>
 <li><strong>تابي:</strong> حسب صفحة الأسعار في مركز مساعدة التجار، الرسوم من جزأين: <strong>نسبة متغيرة</strong> تختلف حسب نشاط المتجر وملفه، و<strong>رسم ثابت صغير</strong> على كل طلب ناجح، والاثنين يشملون رسوم بوابة الدفع. والنسبة الدقيقة مكتوبة في عقدك.</li>
-<li><strong>زد باي:</strong> زد تعلن رسم التقسيط ضمن رسومها لباقة النمو: <strong>3.3% + 1 ريال</strong> قبل الضريبة. شوف <a href="/zid-fees/">أسعار باقات زد ورسومها</a>.</li>
+<li><strong>متاجر زد:</strong> زد تعلن رسوم مدى والبطاقات، وما تعلن رسم للتقسيط. فرسوم تابي وتمارا فيها حسب عقدك مع كل شركة. شوف <a href="/zid-fees/">أسعار باقات زد ورسومها</a>.</li>
 </ul>
 <p>انتبه لأي موقع يذكر نسبة "رسمية" لتابي أو تمارا: الأرقام المنتشرة تقديرات، مو أسعار منشورة من الشركتين.</p>
 
@@ -52,7 +52,6 @@ export default function Page() {
 <thead><tr><th>وسيلة الدفع</th><th>صافي ربح الطلب</th><th>الهامش الصافي</th></tr></thead>
 <tbody>
 <tr><td>مدى (1% + 1 ريال)</td><td>94.36</td><td>31.45%</td></tr>
-<tr><td>تقسيط زد باي المعلن (3.3% + 1)</td><td>87.22</td><td>29.07%</td></tr>
 <tr><td>مثال: 4% + 1 ريال</td><td>85.05</td><td>28.35%</td></tr>
 <tr><td>مثال: 6% + 1 ريال</td><td>78.84</td><td>26.28%</td></tr>
 <tr><td>مثال: 8% + 1 ريال</td><td>72.63</td><td>24.21%</td></tr>

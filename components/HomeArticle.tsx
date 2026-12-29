@@ -31,7 +31,7 @@ export function HomeArticle() {
 <p>نفس الحاسبة، لكن معبأة مسبقاً بأرقام تناسب كل حالة ومعها شرح خاص:</p>
 <ul>
 <li><a href="/salla-profit-calculator/">حاسبة أرباح سلة</a>: رسوم مدى والبطاقات وباقات سلة جاهزة.</li>
-<li><a href="/zid-profit-calculator/">حاسبة أرباح زد</a>: رسوم زد باي لمدى والبطاقات والتقسيط.</li>
+<li><a href="/zid-profit-calculator/">حاسبة أرباح زد</a>: رسوم زد باي لمدى والبطاقات.</li>
 <li><a href="/cod-calculator/">حاسبة الدفع عند الاستلام</a>: أثر نسبة التأكيد والمرتجعات.</li>
 <li><a href="/roas-calculator/">حاسبة ROAS التعادل</a>: كم تصرف على الإعلان بدون خسارة.</li>
 <li><a href="/pricing-calculator/">حاسبة سعر البيع</a>: بكم تبيع لتوصل للهامش اللي تبغاه.</li>
