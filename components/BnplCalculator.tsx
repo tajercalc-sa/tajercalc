@@ -165,7 +165,7 @@ export function BnplCalculator({ monthly }: { monthly: CalculatorPreset }) {
         {/* ───── result ───── */}
         <section aria-label="النتيجة" className="min-w-0">
           <div className="receipt rounded-t-2xl px-5 pb-5 pt-5 sm:px-6">
-            <h2 className="text-base font-bold">{loss ? "الرسوم أكبر من قيمة الطلب" : "يبقى لك من الطلب"}</h2>
+            <h2 className="text-base font-bold">{loss ? "الرسوم أكبر من قيمة الطلب" : "يبقى لك بعد رسوم التقسيط"}</h2>
             <p data-testid="bnpl-net" data-value={nf2.format(f.net)} aria-live="polite" aria-label={`${nf2.format(f.net)} ريال`}
               className={`mt-1 text-[2.5rem] font-bold leading-tight sm:text-5xl ${loss ? "text-loss" : "text-accent"}`}>
               <SAR v={shown} />
@@ -234,7 +234,7 @@ export function BnplCalculator({ monthly }: { monthly: CalculatorPreset }) {
       <div className="space-y-3 pt-4">
         <Section title="قارن عقدين" summary="عندك عرضان؟ شوف أيهم أوفر، ومن أي مبلغ" open={!!open.cmp} onToggle={() => flip("cmp")}>
           <div className="grid grid-cols-2 gap-3">
-            {([["a", "nameA", "تابي مثلاً", "العرض الأول"], ["b", "nameB", "تمارا مثلاً", "العرض الثاني"]] as const).map(([k, nk, ph, l]) => (
+            {([["a", "nameA", "اسم الشركة", "العرض الأول"], ["b", "nameB", "اسم الشركة", "العرض الثاني"]] as const).map(([k, nk, ph, l]) => (
               <div key={k} className="min-w-0 space-y-3 rounded-xl border border-line p-3">
                 <label className="block text-sm text-muted">{l}
                   <input type="text" maxLength={20} value={s[nk]} placeholder={ph} onChange={(e) => set(nk, e.target.value)} className={`${box} mt-1 px-3 py-2.5`} />
