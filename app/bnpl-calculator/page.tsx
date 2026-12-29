@@ -98,7 +98,7 @@ export default function Page() {
 <li>لو متجرك على زد وتستخدم تقسيط زد باي، رسمه المعلن 3.3% + 1 ريال. التفاصيل في <a href="/zid-fees/">رسوم زد</a>.</li>
 <li>تفاصيل طريقة الحساب والتقريب في <a href="/methodology/">منهجية الحساب</a>.</li>
 </ul>
-<p className="text-sm text-muted">آخر مراجعة لمصادر تابي وتمارا الرسمية: 29 ديسمبر 2026.</p>
+<p className="text-sm text-muted">آخر مراجعة لرسوم التحويل من وثائق تابي وتمارا: 29 ديسمبر 2026.</p>
     </ToolPage>
   );
 }

@@ -292,7 +292,7 @@ export function BnplCalculator({ monthly }: { monthly: CalculatorPreset }) {
           <label className="mt-3 flex cursor-pointer items-center gap-2.5 py-1 text-sm">
             <input type="checkbox" checked={s.reserve} onChange={(e) => set("reserve", e.target.checked)}
               className="size-5 shrink-0 accent-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" />
-            حسابي في فترة احتياطي نشطة (<bdi>Reserve period</bdi>)
+            <span>حسابي في فترة احتياطي نشطة (<bdi>Reserve period</bdi>)</span>
           </label>
           <div className="mt-2 rounded-xl bg-bg p-3 text-sm leading-relaxed" aria-live="polite">
             {pay.status === "empty" ? <span className="text-muted">اكتب مبلغ الدفعة.</span>
