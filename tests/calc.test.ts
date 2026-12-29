@@ -1,6 +1,7 @@
 // Differential test: the original HTML prototype vs lib/calc.ts on random inputs.
 import { readFileSync } from "node:fs";
-import { calculate, fmt, priceForTarget, DEFAULT_INPUTS, SALLA_SAMPLE_PAYMENTS, type Inputs } from "../lib/calc.ts";
+import { equalAt, orderFees, priceForNet, tabbyPayout } from "../lib/bnpl.ts";
+import { calculate, fmt, num, priceForTarget, DEFAULT_INPUTS, SALLA_SAMPLE_PAYMENTS, type Inputs } from "../lib/calc.ts";
 
 const html = readFileSync(new URL("./fixtures/prototype.html", import.meta.url), "utf8");
 const els: Record<string, any> = {};
@@ -178,5 +179,22 @@ const mdOk = md.parts.map((x) => fmt(x.value)).join() === "36,16.5,2.46,10,0,20,
   && fmt(md.maxAdCost) === "35.04" && fmt(md.breakEvenRoas!) === "2.85" && fmt(md.marginPct!) === "15.04" && fmt(md.monthlyProfit) === "1,503.67"
   && fmt(20 / 0.75) === "26.67" && fmt(100 / 1.15) === "86.96";
 console.log(mdOk ? "methodology figures ✓" : "methodology FAILED");
+// lib/bnpl.ts: figures on /bnpl-calculator/ and /methodology/, plus edge cases
+const ex = { pct: "6", fixed: "1" };
+const q = (o: string, c = ex, v = true) => { const x = orderFees(o, c, v); return [x.total, x.net, +x.share.toFixed(2)].join(); };
+const blOk = q("100") === "8.05,91.95,8.05" && q("300") === "21.85,278.15,7.28" && q("500") === "35.65,464.35,7.13"
+  && q("1000") === "70.15,929.85,7.02" && q("2000") === "139.15,1860.85,6.96"
+  && q("500", ex, false) === "31,469,6.2" && q("500", { pct: "1", fixed: "1" }) === "6.9,493.1,1.38"
+  && q("") === "0,0,0" && q("0") === "0,0,0" && q("-5") === "0,0,0" && q("500", { pct: "", fixed: "" }) === "0,500,0"
+  && orderFees("1", { pct: "0", fixed: "10" }).net === -10.5 && orderFees("100", { pct: "250", fixed: "0" }).commission === 100
+  && priceForNet("500", ex) === 538.29 && +((538.29 / 500 - 1) * 100).toFixed(2) === 7.66 && Math.abs(orderFees(538.29, ex).net - 500) <= 0.01
+  && priceForNet("", ex) === 0 && priceForNet("500", { pct: "90", fixed: "0" }) === null && priceForNet("500", ex, false) === 532.98
+  && equalAt(ex, { pct: "5", fixed: "6" }) === 500 && equalAt(ex, { pct: "5", fixed: "1" }) === null && equalAt(ex, ex) === null
+  && tabbyPayout("2499.99", "fixed").fee === 25 && tabbyPayout("2500", "fixed").fee === 6 && tabbyPayout("2000", "flexible").status === "held"
+  && tabbyPayout("2500", "flexible").received === 2494 && tabbyPayout("", "fixed").status === "empty"
+  && Array.from({ length: 2000 }, () => { const o = (rnd() * 5000).toFixed(2), c = { pct: (rnd() * 12).toFixed(2), fixed: (rnd() * 5).toFixed(2) };
+    const x = orderFees(o, c), p = priceForNet(o, c)!;
+    return Math.abs(x.net + x.commission + x.fixed + x.vat - x.order) < 1e-6 && Math.abs(orderFees(p, c).net - num(o)) < 0.021; }).every(Boolean);
+console.log(blOk ? "BNPL quick calculator ✓" : "BNPL quick calculator FAILED");
 console.log(`${N} random cases × 7 outputs: ${fails === 0 ? "all identical to prototype ✓" : fails + " mismatches ✗"}`);
-process.exit(fails === 0 && anchor && codOk && beOk && tgtOk && discOk && budOk && roasOk && prOk && guideOk && vzOk && dcOk && gmOk && bnOk && icOk && vsOk && bcOk && dgOk && mdOk ? 0 : 1);
+process.exit(fails === 0 && anchor && codOk && beOk && tgtOk && discOk && budOk && roasOk && prOk && guideOk && vzOk && dcOk && gmOk && bnOk && icOk && vsOk && bcOk && dgOk && mdOk && blOk ? 0 : 1);

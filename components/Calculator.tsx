@@ -21,7 +21,7 @@ import { usePulseKey, useTweened } from "@/lib/motion";
 
 // text-base (16px): smaller inputs make iOS Safari zoom the page on focus.
 // min-w-0 + w-full: inputs shrink inside grids instead of forcing a horizontal scroll.
-const box =
+export const box =
   "block w-full min-w-0 rounded-lg border border-line bg-bg text-base text-ink transition-[border-color,background-color,box-shadow] duration-200 ease-out " +
   "hover:border-muted/60 disabled:cursor-not-allowed disabled:opacity-50 " +
   "focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent";
@@ -47,7 +47,7 @@ function NumInput({ value, onChange, suffix, ariaLabel, flashKey, step, id, read
   );
 }
 
-function Field({ label, hint, className, ...rest }: {
+export function Field({ label, hint, className, ...rest }: {
   label: string; hint?: string; className?: string;
 } & React.ComponentProps<typeof NumInput>) {
   return (
@@ -64,7 +64,7 @@ function Field({ label, hint, className, ...rest }: {
  * Closed: one summary line of the current values. The panel animates via grid rows and is `inert`
  * while closed, so hidden inputs stay out of the tab order.
  */
-function Section({ title, summary, open, onToggle, note, children }: {
+export function Section({ title, summary, open, onToggle, note, children }: {
   title: string; summary: string; open: boolean; onToggle: () => void; note?: React.ReactNode; children: React.ReactNode;
 }) {
   const id = useId();
@@ -123,8 +123,10 @@ export type CalculatorPreset = {
 
 const NO_PRESET: CalculatorPreset = {};
 
-export function Calculator({ siteName, platform = SALLA, preset = NO_PRESET }: {
+export function Calculator({ siteName, platform = SALLA, preset = NO_PRESET, instalment }: {
   siteName: string; platform?: Platform; preset?: CalculatorPreset;
+  /** contract typed in the quick instalment calculator: kept in sync with the instalment row here */
+  instalment?: { pct: string; fixed: string; feeVat: string };
 }) {
   // The starting point of this page: home = general defaults, landing pages = their preset.
   const base = useMemo<Snapshot>(() => ({
@@ -199,6 +201,12 @@ export function Calculator({ siteName, platform = SALLA, preset = NO_PRESET }: {
     setRestored(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const ip = instalment?.pct, ifx = instalment?.fixed, iv = instalment?.feeVat;
+  useEffect(() => {
+    if (!restored || ip === undefined || ifx === undefined || iv === undefined) return;
+    setInp((s) => ({ ...s, feeVat: iv, payments: s.payments.map((r, i) => (i === 2 ? { ...r, pct: ip, fixed: ifx } : r)) }));
+  }, [restored, ip, ifx, iv]);
 
   // Save on every change (debounced). Stays in this browser only.
   useEffect(() => {
