@@ -37,13 +37,18 @@ export function equalAt(a: Contract, b: Contract): number | null {
   return x > 0 ? r2(x) : null;
 }
 
-/** Tabby payout cycles (tabby.ai business help centre, checked 29 Dec 2026). The fee is per payout, not per order. */
+/**
+ * Tabby payout fee, per payout and not per order (docs.tabby.ai settlement reports + tabby.ai payout cycles, checked
+ * 29 Dec 2026): 6 + VAT; 25 + VAT on the Fixed cycle when the payout after deductions is below 2,500; not charged
+ * while a reserve period is active. The Flexible cycle holds the money until it reaches 2,500.
+ */
 export type Cycle = "fixed" | "flexible";
 export const PAYOUT_MIN = 2500;
-export function tabbyPayout(amount: string, cycle: Cycle): { status: "empty" | "held" | "paid"; fee: number; received: number } {
+export function tabbyPayout(amount: string, cycle: Cycle, reserve = false): { status: "empty" | "held" | "paid"; fee: number; vat: number; received: number } {
   const a = r2(num(amount));
-  if (a === 0) return { status: "empty", fee: 0, received: 0 };
-  if (cycle === "flexible" && a < PAYOUT_MIN) return { status: "held", fee: 0, received: 0 };
-  const fee = a < PAYOUT_MIN ? 25 : 6;
-  return { status: "paid", fee, received: r2(a - fee) };
+  if (a === 0) return { status: "empty", fee: 0, vat: 0, received: 0 };
+  if (cycle === "flexible" && a < PAYOUT_MIN) return { status: "held", fee: 0, vat: 0, received: 0 };
+  const fee = reserve ? 0 : a < PAYOUT_MIN ? 25 : 6;
+  const vat = r2(fee * VAT);
+  return { status: "paid", fee, vat, received: r2(a - fee - vat) };
 }

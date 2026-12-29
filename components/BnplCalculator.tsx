@@ -23,11 +23,11 @@ const SAR = ({ v, minus }: { v: number; minus?: boolean }) => (
 
 type State = {
   order: string; a: Contract; vatOn: boolean; mada: Contract;
-  nameA: string; nameB: string; b: Contract; target: string; payout: string; cycle: Cycle;
+  nameA: string; nameB: string; b: Contract; target: string; payout: string; cycle: Cycle; reserve: boolean;
 };
 const START: State = {
   order: "500", a: { pct: "6", fixed: "1" }, vatOn: true, mada: { pct: "1", fixed: "1" },
-  nameA: "", nameB: "", b: { pct: "", fixed: "" }, target: "500", payout: "2000", cycle: "fixed",
+  nameA: "", nameB: "", b: { pct: "", fixed: "" }, target: "500", payout: "2000", cycle: "fixed", reserve: false,
 };
 
 /** Old or hand-edited storage: keep only short strings in known fields. */
@@ -40,7 +40,7 @@ function parse(raw: string | null): State | null {
     return {
       order: s(o.order, START.order), a: c(o.a, START.a), vatOn: o.vatOn !== false, mada: c(o.mada, START.mada),
       nameA: s(o.nameA, ""), nameB: s(o.nameB, ""), b: c(o.b, START.b),
-      target: s(o.target, START.target), payout: s(o.payout, START.payout), cycle: o.cycle === "flexible" ? "flexible" : "fixed",
+      target: s(o.target, START.target), payout: s(o.payout, START.payout), cycle: o.cycle === "flexible" ? "flexible" : "fixed", reserve: o.reserve === true,
     };
   } catch { return null; }
 }
@@ -97,7 +97,7 @@ export function BnplCalculator({ monthly }: { monthly: CalculatorPreset }) {
   const lowPct = num(s.a.pct) < num(s.b.pct) ? nA : nB;
 
   const price = priceForNet(s.target, s.a, s.vatOn);
-  const pay = tabbyPayout(s.payout, s.cycle);
+  const pay = tabbyPayout(s.payout, s.cycle, s.reserve);
 
   const vat = s.vatOn ? "15" : "0";
   const preset = useMemo<CalculatorPreset>(() => ({
@@ -278,7 +278,7 @@ export function BnplCalculator({ monthly }: { monthly: CalculatorPreset }) {
         </Section>
 
         <Section title="رسوم تحويل المبلغ لحسابك (تابي)" summary="رسم على كل دفعة تحويل، مو على كل طلب" open={!!open.payout} onToggle={() => flip("payout")}
-          note={<>المصدر: <a className="text-accent underline underline-offset-4" href="https://tabby.ai/help-business/payouts/payout-cycles" target="_blank" rel="noopener noreferrer">مركز مساعدة تابي للأعمال</a>، مراجعة 29 ديسمبر 2026. الرسم حسب المعلن، وقد تضاف عليه ضريبة، فراجع تقرير الدفعة عندك. تمارا لها نظامها: وثائقها تذكر رسم 25 ريال في التحويل الثابت إذا الدفعة أقل من 2,500 ريال.</>}>
+          note={<>المصدر: <a className="text-accent underline underline-offset-4" href="https://docs.tabby.ai/merchant-dashboard/payouts-and-settlements/settlement-reports" target="_blank" rel="noopener noreferrer">وثائق تابي الرسمية</a>، مراجعة 29 ديسمبر 2026. الرسم 6 ريال + الضريبة، ويصير 25 ريال + الضريبة في النظام الثابت إذا الدفعة أقل من 2,500 ريال بعد الاستقطاعات. تمارا لها نظامها: وثائقها تذكر رسم 25 ريال في التحويل الثابت إذا الدفعة أقل من 2,500 ريال.</>}>
           <div className="grid gap-3 sm:grid-cols-2 sm:items-end">
             <Field label="مبلغ الدفعة بعد رسوم الطلبات" suffix={CUR} value={s.payout} onChange={(v) => set("payout", v)} />
             <div role="radiogroup" aria-label="نظام التحويل" className="grid grid-cols-2 gap-1 rounded-lg bg-bg p-1">
@@ -289,10 +289,15 @@ export function BnplCalculator({ monthly }: { monthly: CalculatorPreset }) {
               ))}
             </div>
           </div>
-          <div className="mt-3 rounded-xl bg-bg p-3 text-sm leading-relaxed" aria-live="polite">
+          <label className="mt-3 flex cursor-pointer items-center gap-2.5 py-1 text-sm">
+            <input type="checkbox" checked={s.reserve} onChange={(e) => set("reserve", e.target.checked)}
+              className="size-5 shrink-0 accent-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" />
+            حسابي في فترة احتياطي نشطة (<bdi>Reserve period</bdi>)
+          </label>
+          <div className="mt-2 rounded-xl bg-bg p-3 text-sm leading-relaxed" aria-live="polite">
             {pay.status === "empty" ? <span className="text-muted">اكتب مبلغ الدفعة.</span>
               : pay.status === "held" ? <>ما تتحول الحين. النظام المرن ينتظر لين يوصل رصيدك {nf.format(PAYOUT_MIN)} ريال، وباقي <b><SAR v={PAYOUT_MIN - num(s.payout)} /></b>.</>
-              : <>رسم التحويل <b><SAR v={pay.fee} /></b>، ويوصل حسابك {pay.received > 0 ? <b><SAR v={pay.received} /></b> : "صفر، لأن الرسم أكبر من الدفعة"}.</>}
+              : <>{pay.fee === 0 ? "بدون رسم تحويل وقت فترة الاحتياطي" : <>رسم التحويل <b><SAR v={pay.fee + pay.vat} /></b> ({pay.fee} + ضريبة <span className="num">{nf2.format(pay.vat)}</span>)</>}، ويوصل حسابك {pay.received > 0 ? <b><SAR v={pay.received} /></b> : "صفر، لأن الرسم أكبر من الدفعة"}.</>}
           </div>
         </Section>
 

@@ -182,6 +182,7 @@ console.log(mdOk ? "methodology figures ✓" : "methodology FAILED");
 // lib/bnpl.ts: figures on /bnpl-calculator/ and /methodology/, plus edge cases
 const ex = { pct: "6", fixed: "1" };
 const q = (o: string, c = ex, v = true) => { const x = orderFees(o, c, v); return [x.total, x.net, +x.share.toFixed(2)].join(); };
+const po = (a: string, c: "fixed" | "flexible", rs = false) => { const x = tabbyPayout(a, c, rs); return [x.fee, x.vat, x.received].join(); };
 const blOk = q("100") === "8.05,91.95,8.05" && q("300") === "21.85,278.15,7.28" && q("500") === "35.65,464.35,7.13"
   && q("1000") === "70.15,929.85,7.02" && q("2000") === "139.15,1860.85,6.96"
   && q("500", ex, false) === "31,469,6.2" && q("500", { pct: "1", fixed: "1" }) === "6.9,493.1,1.38"
@@ -190,8 +191,10 @@ const blOk = q("100") === "8.05,91.95,8.05" && q("300") === "21.85,278.15,7.28" 
   && priceForNet("500", ex) === 538.29 && +((538.29 / 500 - 1) * 100).toFixed(2) === 7.66 && Math.abs(orderFees(538.29, ex).net - 500) <= 0.01
   && priceForNet("", ex) === 0 && priceForNet("500", { pct: "90", fixed: "0" }) === null && priceForNet("500", ex, false) === 532.98
   && equalAt(ex, { pct: "5", fixed: "6" }) === 500 && equalAt(ex, { pct: "5", fixed: "1" }) === null && equalAt(ex, ex) === null
-  && tabbyPayout("2499.99", "fixed").fee === 25 && tabbyPayout("2500", "fixed").fee === 6 && tabbyPayout("2000", "flexible").status === "held"
-  && tabbyPayout("2500", "flexible").received === 2494 && tabbyPayout("", "fixed").status === "empty"
+  && po("2499.99", "fixed") === "25,3.75,2471.24" && po("2500", "fixed") === "6,0.9,2493.1" && po("2500.01", "fixed") === "6,0.9,2493.11"
+  && po("2000", "fixed") === "25,3.75,1971.25" && po("2000", "fixed", true) === "0,0,2000" && po("20", "fixed") === "25,3.75,-8.75"
+  && tabbyPayout("2499.99", "flexible").status === "held" && tabbyPayout("2000", "flexible", true).status === "held" && tabbyPayout("2000", "flexible").status === "held"
+  && po("2500", "flexible") === "6,0.9,2493.1" && tabbyPayout("", "fixed").status === "empty"
   && Array.from({ length: 2000 }, () => { const o = (rnd() * 5000).toFixed(2), c = { pct: (rnd() * 12).toFixed(2), fixed: (rnd() * 5).toFixed(2) };
     const x = orderFees(o, c), p = priceForNet(o, c)!;
     return Math.abs(x.net + x.commission + x.fixed + x.vat - x.order) < 1e-6 && Math.abs(orderFees(p, c).net - num(o)) < 0.021; }).every(Boolean);
